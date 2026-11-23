@@ -32,7 +32,9 @@ static const QString MPG123_NAME = MPG123_LIBRARY_NAME;
 static const QString MPG123_NAME = "mpg123";
 #endif
 
-ssize_t iodevRead(void *ptr, void *buf, size_t size)
+// mpg123 expects ssize_t here, which MSVC does not provide. qptrdiff is the
+// same type (ptrdiff_t) on every platform and is signed, so -1 keeps working.
+qptrdiff iodevRead(void *ptr, void *buf, size_t size)
 {
     if (!ptr)
     {
@@ -80,7 +82,7 @@ typedef int (*mpg123_open_handle_f)(mpg123_handle *, void *);
 typedef int (*mpg123_close_f)(mpg123_handle *);
 typedef int (*mpg123_read_f)(mpg123_handle *, unsigned char *, size_t, size_t *);
 typedef off_t (*mpg123_length_f)(mpg123_handle *);
-typedef int (*mpg123_replace_reader_handle_f)(mpg123_handle *, ssize_t (*)(void *, void *, size_t),
+typedef int (*mpg123_replace_reader_handle_f)(mpg123_handle *, qptrdiff (*)(void *, void *, size_t),
                                               off_t (*)(void *, off_t, int), void (*)(void *));
 
 mpg123_init_f mpg123_init = 0;

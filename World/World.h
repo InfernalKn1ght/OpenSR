@@ -19,6 +19,10 @@
 #ifndef OPENSR_WORLD_H
 #define OPENSR_WORLD_H
 
+// Q_CC_MSVC and quint32 come from <QtGlobal>; it has to be included before the
+// export macro is evaluated, otherwise OPENSR_WORLD_API expands to nothing.
+#include <QtGlobal>
+
 #ifdef OPENSR_WORLD_BUILD
 #ifdef Q_CC_MSVC
 #define OPENSR_WORLD_API __declspec(dllexport)

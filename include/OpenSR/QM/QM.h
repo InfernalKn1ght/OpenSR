@@ -31,7 +31,7 @@
 #endif
 #else
 #ifdef WIN32
-#define QM_API
+#define QM_API __declspec(dllimport)
 #else
 #define QM_API
 #endif

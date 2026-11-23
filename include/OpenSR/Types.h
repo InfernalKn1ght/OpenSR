@@ -27,7 +27,7 @@
 
 namespace OpenSR
 {
-class BezierCurve
+class ENGINE_API BezierCurve
 {
     Q_GADGET
 

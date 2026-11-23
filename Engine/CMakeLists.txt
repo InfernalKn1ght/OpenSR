@@ -57,14 +57,16 @@ qt6_add_shaders(engine "engine-shaders"
         "shaders/GAIShader.vert"
 )
 
+# OPENAL_INCLUDE_DIR is PUBLIC because the installed SoundManager.h includes
+# <AL/al.h>; consumers of engine.dll need the headers too.
 target_include_directories(engine PUBLIC
     $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
+    ${OPENAL_INCLUDE_DIR}
 )
 
 target_include_directories(engine PRIVATE
     $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/include>
-    ${OPENAL_INCLUDE_DIR}
 )
 
 target_link_libraries(engine PRIVATE
