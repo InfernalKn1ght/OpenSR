@@ -150,16 +150,16 @@ $env:PATH = "$build\Engine;$build\Ranger;$build\QM;$build\World;$qt\bin;$env:PAT
 
 ```
 Commits:
-  c2e299b - fix(msvc): four critical export and include fixes
+  8956170 - fix(msvc): four critical export and include fixes
     Engine/CMakeLists.txt (1 change)
     Engine/MPG123MusicDecoder.cpp (2 changes)
     World/World.h (1 change)
     include/OpenSR/QM/QM.h (1 change)
     include/OpenSR/Types.h (1 change)
 
-  63a0d22 - docs: add Windows setup guide and future audio roadmap
-    AGENTS.md (created/updated)
-    MSVC_BUILD_GUIDE.md (created)
+  11f60cd - docs: add Windows setup guide and future audio roadmap
+    docs/AGENTS.md (created/updated)
+    docs/MSVC_BUILD_GUIDE.md (created)
     opensr_setup.ps1 (created)
 ```
 

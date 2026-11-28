@@ -36,6 +36,12 @@
 .PARAMETER InstallDir
     Local prefix for Spix/AnyRPC/GTest (default: deps-install)
 
+.PARAMETER RepoRoot
+    Repository root. Defaults to the directory containing this script.
+
+.PARAMETER Help
+    Show the full script help and exit without performing any setup.
+
 .EXAMPLE
     .\opensr_setup.ps1 -Target demo
 
@@ -47,6 +53,9 @@
 
 .EXAMPLE
     .\opensr_setup.ps1 -Target test
+
+.EXAMPLE
+    .\opensr_setup.ps1 -Help
 #>
 [CmdletBinding()]
 param(
@@ -68,8 +77,15 @@ param(
     [string]$Mpg123Dir = '',
     [string]$InstallDir = 'deps-install',
 
-    [string]$RepoRoot = ''
+    [string]$RepoRoot = '',
+
+    [switch]$Help
 )
+
+if ($Help) {
+    Get-Help $PSCommandPath -Full
+    exit 0
+}
 
 $ErrorActionPreference = 'Stop'
 

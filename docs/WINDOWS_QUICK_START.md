@@ -53,6 +53,12 @@ cmake --build build --parallel
 
 ## Runtime
 
+Full script help:
+
+```powershell
+.\opensr_setup.ps1 -Help
+```
+
 ```powershell
 # Prepare original SR2 assets and stage runtime (adjust -Assets)
 .\opensr_setup.ps1 -Target data   -Assets "C:\path\to\SR2"
