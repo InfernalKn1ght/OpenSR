@@ -25,6 +25,7 @@
 #include <OpenSR/Engine.h>
 #include <QDataStream>
 #include <QDebug>
+#include <QDir>
 #include <QFile>
 #include <QHash>
 #include <QMap>
@@ -240,6 +241,11 @@ WorldContext *WorldManager::context() const
 bool WorldManager::turnFinished() const
 {
     return m_turnFinished;
+}
+
+QString WorldManager::tempDir() const
+{
+    return QDir::tempPath();
 }
 
 WorldManager *WorldManager::instance()

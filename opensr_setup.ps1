@@ -9,7 +9,7 @@
     Run from the repository root or pass -RepoRoot explicitly.
 
 .PARAMETER Target
-    all, data, datfiles, tools, demo, spix (default: all)
+    all, data, datfiles, tools, demo, test, spix (default: all)
 
 .PARAMETER Assets
     Path to unpacked SR2 assets (the directory containing DATA, CFG, Music).
@@ -44,10 +44,13 @@
 
 .EXAMPLE
     .\opensr_setup.ps1 -Target spix -BuildType Debug
+
+.EXAMPLE
+    .\opensr_setup.ps1 -Target test
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('all', 'data', 'datfiles', 'tools', 'demo', 'spix')]
+    [ValidateSet('all', 'data', 'datfiles', 'tools', 'demo', 'test', 'spix')]
     [string]$Target = 'all',
 
     [string]$Assets = '',
@@ -379,11 +382,21 @@ function Invoke-WindeployQt([string]$Exe) {
     $qt = Find-QtDir
     $windeployqt = Join-Path $qt 'bin/windeployqt.exe'
     $mode = if ($BuildType -eq 'Debug') { '--debug' } else { '--release' }
+    # Without --qmldir windeployqt cannot see the imports used by the QML in
+    # qml.qrc, so QtQuick.Window/Controls etc. would not be deployed.
+    $qmlDir = Join-Path $RepoRoot 'QML'
+    $deployArgs = @($mode, '--no-translations')
+    if (Test-Path -LiteralPath $qmlDir) {
+        $deployArgs += @('--qmldir', $qmlDir)
+    }
+    else {
+        Write-Warn "QML source directory not found: $qmlDir (QML modules may be missing)"
+    }
     $oldPath = $env:PATH
     $env:PATH = "$(Join-Path $qt 'bin');$env:PATH"
     try {
         Write-Info "Deploying Qt runtime for $(Split-Path -Leaf $Exe)"
-        & $windeployqt $mode --no-translations $Exe
+        & $windeployqt @deployArgs $Exe
         if ($LASTEXITCODE -ne 0) {
             Write-Warn "windeployqt returned $LASTEXITCODE for $Exe"
         }
@@ -403,12 +416,15 @@ function Copy-RuntimeDeps([string]$Destination) {
         @{ Name = 'QM.dll'; Path = Join-Path $BuildPath 'QM/QM.dll' }
     )
     foreach ($item in $required) {
-        if (Test-Path -LiteralPath $item.Path) {
-            Copy-Item -LiteralPath $item.Path -Destination (Join-Path $Destination $item.Name) -Force
-        }
-        else {
+        if (-not (Test-Path -LiteralPath $item.Path)) {
             Write-Warn "Missing $($item.Path)"
+            continue
         }
+        $target = Join-Path $Destination $item.Name
+        if ([System.IO.Path]::GetFullPath($item.Path) -eq [System.IO.Path]::GetFullPath($target)) {
+            continue
+        }
+        Copy-Item -LiteralPath $item.Path -Destination $target -Force
     }
 
     $openal = Find-OpenALDir
@@ -525,7 +541,7 @@ function Setup-Spix {
     $gtestBuild = Join-Path $gtestSrc 'build-msvc'
     $gtestCmd = "cmake -G Ninja -S `"$gtestSrc`" -B `"$gtestBuild`" " +
                 "-DCMAKE_BUILD_TYPE=$BuildType -DCMAKE_INSTALL_PREFIX=`"$InstallPath`" " +
-                "-Dgtest_force_shared_crt=OFF -DINSTALL_GTEST=ON && " +
+                "-Dgtest_force_shared_crt=ON -DINSTALL_GTEST=ON && " +
                 "cmake --build `"$gtestBuild`" --target install"
     Write-Info "Building GTest ($BuildType)"
     Invoke-MsvcCommand $gtestCmd
@@ -554,18 +570,55 @@ function Setup-Spix {
     Write-Info "Configure the project with: -DCMAKE_PREFIX_PATH=`"$InstallPath;$qt`""
 }
 
+function Invoke-Tests {
+    $qt = Find-QtDir
+    $engineDir = Join-Path $BuildPath 'Engine'
+
+    if (-not (Test-Path -LiteralPath (Join-Path $engineDir 'platforms/qwindowsd.dll')) -and
+        -not (Test-Path -LiteralPath (Join-Path $engineDir 'platforms/qwindows.dll'))) {
+        Write-Warn "Qt platform plugins are missing; run -Target demo first to deploy them."
+    }
+
+    $oldPath = $env:PATH
+    $oldPluginPath = $env:QT_PLUGIN_PATH
+    $oldQmlPath = $env:QML2_IMPORT_PATH
+
+    # The test executables live in build/tests/..., while windeployqt stages
+    # Qt DLLs, platform plugins and QML modules next to build/Engine/opensr.exe.
+    $env:PATH = "$engineDir;$(Join-Path $BuildPath 'Ranger');$(Join-Path $BuildPath 'QM');" +
+                "$(Join-Path $BuildPath 'World');$(Join-Path $qt 'bin');" +
+                "$(Join-Path $InstallPath 'lib');$(Join-Path $InstallPath 'bin');$oldPath"
+    $env:QT_PLUGIN_PATH = $engineDir
+    $env:QML2_IMPORT_PATH = Join-Path $engineDir 'qml'
+
+    try {
+        Write-Info "Running CTest from $BuildPath"
+        & ctest --test-dir $BuildPath --output-on-failure
+        if ($LASTEXITCODE -ne 0) {
+            Write-Err "CTest failed with exit code $LASTEXITCODE"
+        }
+    }
+    finally {
+        $env:PATH = $oldPath
+        $env:QT_PLUGIN_PATH = $oldPluginPath
+        $env:QML2_IMPORT_PATH = $oldQmlPath
+    }
+}
+
 try {
     switch ($Target) {
         'data' { Create-DataLinks }
         'datfiles' { Process-DatFiles }
         'tools' { Setup-Tools }
         'demo' { Setup-Demo }
+        'test' { Invoke-Tests }
         'spix' { Setup-Spix }
         'all' {
             Create-DataLinks
             Process-DatFiles
             Setup-Tools
             Setup-Demo
+            Invoke-Tests
         }
     }
 }

@@ -73,6 +73,7 @@ class OPENSR_WORLD_API WorldManager : public QObject
     Q_OBJECT
     Q_PROPERTY(WorldContext *context READ context NOTIFY contextChanged)
     Q_PROPERTY(bool turnFinished READ turnFinished NOTIFY turnFinishedChanged)
+    Q_PROPERTY(QString tempDir READ tempDir CONSTANT)
 
 public:
     WorldManager(QObject *parent = nullptr);
@@ -84,6 +85,9 @@ public:
 
     WorldContext *context() const;
     bool turnFinished() const;
+    // Platform temporary directory. World-gen scripts and the menu use it to
+    // build a save path that works on Windows as well as on POSIX.
+    QString tempDir() const;
 
     Q_INVOKABLE QString typeName(quint32 type) const;
 

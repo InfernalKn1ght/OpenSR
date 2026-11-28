@@ -221,7 +221,11 @@ Item {
     }
 
     function loadGame() {
-        World.loadWorld("/tmp/test.osr");
+        // Keep the menu alive if there is nothing to load: destroying it first
+        // left the game with no screen at all when the save file was missing.
+        if (!World.loadWorld(World.tempDir + "/test.osr")) {
+            return;
+        }
         menu.destroy();
         changeScreen("qrc:/OpenSR/SpaceView.qml", {
             "system": World.context.currentSystem

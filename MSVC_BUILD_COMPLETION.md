@@ -35,12 +35,20 @@ Test Results on Windows (Qt 6.12.0 msvc2022_64, VS 2022, Ninja)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ✓ ship_test (C++ World module tests)        PASS
 ✓ qm_parser_test (C++ QM parser tests)      PASS
-✗ opensr_ui_test (Spix GUI tests)           FAIL (plugin path issue, known limitation)
+✓ opensr_ui_test (Spix GUI tests)           PASS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Result: 2/3 C++ tests pass | All tools link | Full feature build succeeds
+Result: 3/3 tests pass | All tools link | Original SR2 assets run
 ```
 
-**Note:** `opensr_ui_test` fails because `--test-mode` doesn't load the world plugin. This is expected and not a blocker for shipping Windows builds.
+**Verified with original assets:**
+- Main menu renders from the original Space Rangers 2 installation
+- `New Game` generates a star system and renders `SpaceView.qml`
+- No QML, plugin or DLL errors
+- Test save is written to `%TEMP%\test.osr`
+
+The GUI test needs `QT_PLUGIN_PATH=$build\Engine` and
+`QML2_IMPORT_PATH=$build\Engine\qml`. `opensr_setup.ps1 -Target test` sets these
+automatically.
 
 ### 4. Documentation & Scripts
 
@@ -111,12 +119,11 @@ $env:PATH = "$build\Engine;$build\Ranger;$build\QM;$build\World;$qt\bin;$env:PAT
 
 ## Remaining Known Issues
 
-1. **GUI Tests** (`opensr_ui_test`): Fail when run with `--test-mode` because the world plugin is not found. This is a test infrastructure issue, not a build issue. Options:
-   - Fix plugin path resolution in test environment
-   - Run GUI tests on desktop (not in `--test-mode`)
-   - Skip GUI tests in Windows CI for now
+1. **GUI Tests** (`opensr_ui_test`): Fixed. The test passes once Qt is staged
+   and the test environment points at the deployed plugins/QML modules. Use
+   `opensr_setup.ps1 -Target test` to reproduce the working configuration.
 
-2. **Audio Runtime** (non-critical): 
+2. **Audio Runtime** (non-critical):
    - `off_t` in mpg123 typedef may cause issues with very large files on MSVC
    - Current mpg123 1.33.7 DLL was built for 64-bit but uses 32-bit `off_t` by default
    - Workaround: Use files < 2GB (standard for game audio)
@@ -162,7 +169,7 @@ Commits:
 - [x] All target libraries build (engine, world, Ranger, QM, ImagePlugin)
 - [x] All tools link successfully
 - [x] C++ tests pass (ship_test, qm_parser_test)
-- [x] GUI test builds (fails at runtime due to plugin path, expected)
+- [x] GUI test passes (with `QT_PLUGIN_PATH`/`QML2_IMPORT_PATH` set by setup script)
 - [x] Runtime dependencies can be staged
 - [x] Documentation is complete and accurate
 - [x] No impact on Linux/GCC builds

@@ -90,24 +90,50 @@ The `-- -k 0` flag tells Ninja to continue after the first error and report all 
 
 ### 5. Run Tests
 
-Set up PATH and run:
+The recommended way is the setup script; it configures the runtime paths for
+both the C++ tests and the Spix GUI test:
+
+```powershell
+cd $repo
+.\opensr_setup.ps1 -Target demo
+.\opensr_setup.ps1 -Target test
+```
+
+Equivalent manual environment:
 
 ```powershell
 $build = "$repo\build"
 $qt = "C:\Qt\6.12.0\msvc2022_64"
 $deps = "$repo\deps-install"
-$env:PATH = "$build\Engine;$build\Ranger;$build\QM;$build\World;$qt\bin;$deps\lib;$env:PATH"
+$env:PATH = "$build\Engine;$build\Ranger;$build\QM;$build\World;$qt\bin;$deps\lib;$deps\bin;$env:PATH"
+$env:QT_PLUGIN_PATH = "$build\Engine"
+$env:QML2_IMPORT_PATH = "$build\Engine\qml"
 
-cd $build
-ctest --output-on-failure
+ctest --test-dir $build --output-on-failure
 ```
 
-**Expected results:**
+**Expected results: all 3 pass:**
 - `ship_test`: **PASS**
 - `qm_parser_test`: **PASS**
-- `opensr_ui_test`: May fail if `world.dll` plugin path is not set (known limitation in `--test-mode`)
+- `opensr_ui_test`: **PASS**
+
+`QT_PLUGIN_PATH` is needed because the platform plugins live in
+`build\Engine\platforms`, not next to the test executable. `QML2_IMPORT_PATH`
+points to the QML modules deployed by `windeployqt`.
 
 ### 6. Stage Runtime for Demo/Tools
+
+Use the script (it also passes `--qmldir QML`, which is required for
+`QtQuick.Window` and the other QML imports):
+
+```powershell
+cd $repo
+.\opensr_setup.ps1 -Target demo
+.\opensr_setup.ps1 -Target tools
+& ".\build\Engine\opensr.exe"
+```
+
+Manual equivalent for the demo:
 
 ```powershell
 $build = "$repo\build"
@@ -116,14 +142,15 @@ $qt = "C:\Qt\6.12.0\msvc2022_64"
 $openal = "C:\openal-soft-1.24.2-bin"
 $mpg = "C:\mpg123-1.33.7-x86-64"
 
-# Deploy Qt runtime
-& "$qt\bin\windeployqt.exe" --debug --no-translations "$engine\opensr.exe"
+# Deploy Qt runtime, including QML imports from qml.qrc
+& "$qt\bin\windeployqt.exe" --debug --no-translations --qmldir "$repo\QML" "$engine\opensr.exe"
 
 # Copy DLLs
 Copy-Item "$build\World\world.dll" "$engine\"
 Copy-Item "$build\Ranger\RangerQt.dll" "$engine\"
 Copy-Item "$build\QM\QM.dll" "$engine\"
 Copy-Item "$openal\router\Win64\OpenAL32.dll" "$engine\"
+Copy-Item "$openal\bin\Win64\soft_oal.dll" "$engine\"
 Copy-Item "$mpg\libmpg123-0.dll" "$engine\mpg123.dll"
 
 # Image plugin
@@ -132,8 +159,28 @@ Copy-Item "$build\ImagePlugin\QtOpenSRImagePlugin.dll" "$engine\imageformats\"
 
 # Run from repo root
 cd $repo
-& "$engine\opensr.exe" --test-mode
+& "$engine\opensr.exe"
 ```
+
+### 7. Original SR2 Assets (Verified)
+
+Verified with the original English Space Rangers 2 installation:
+
+```powershell
+$assets = "C:\path\to\SR2"   # directory containing DATA, CFG, Music
+.\opensr_setup.ps1 -Target data     -Assets $assets
+.\opensr_setup.ps1 -Target datfiles -Assets $assets -Language Eng
+.\opensr_setup.ps1 -Target demo
+.\build\Engine\opensr.exe
+```
+
+`opensr.js` loads both `rus.dat` and `eng.dat`; `Engine.addDATFile()` silently
+ignores a missing file, so either language works. The startup script writes the
+test save to `World.tempDir` (`%TEMP%\test.osr` on Windows) instead of the
+hardcoded POSIX `/tmp/test.osr`.
+
+Verified flow: main menu → New Game → generated star system with sun, planets,
+ship and station. No QML, plugin or DLL errors.
 
 ## MSVC-Specific Fixes Applied
 
@@ -170,16 +217,25 @@ cd $repo
 
 ### DLL not found errors at runtime
 - Ensure all DLLs are in the same directory as the executable or on `PATH`
-- For tools and plugins, run `windeployqt.exe` to deploy Qt runtimes
+- For tools and plugins, run `windeployqt.exe` with `--qmldir QML`
 - Check `build\Engine\`, `build\Ranger\`, `build\QM\`, `build\World\` for required DLLs
+
+### `module "QtQuick.Window" is not installed`
+- `windeployqt` cannot see imports inside `qml.qrc` unless given `--qmldir`
+- Run `.\opensr_setup.ps1 -Target demo`
+- For tests, `QML2_IMPORT_PATH=$build\Engine\qml` is required
+
+### Qt platform plugin not found
+- Platform plugins are deployed to `build\Engine\platforms`, not next to test executables
+- Run `.\opensr_setup.ps1 -Target test`; it sets `QT_PLUGIN_PATH=$build\Engine`
 
 ### Runtime library mismatch (LNK2038, `MDd` vs `MTd`)
 - Rebuild dependencies with matching runtime library flags
 - For GTest: use `-Dgtest_force_shared_crt=ON` for shared CRT in Debug mode
 
 ### "Cannot load plugin world"
-- Ensure `world.dll` is in the same directory as the executable or on `QT_PLUGIN_PATH`
-- For `--test-mode`, the plugin may not be found; run from the repo root to allow relative path resolution
+- Ensure `world.dll` is in `build\Engine` or on `PATH`
+- Run from the repository root; `Engine.loadPlugin("world")` adds cwd to the plugin path
 
 ## Future Improvements
 

@@ -2,7 +2,7 @@
 
 ## Branch context
 - The `msvc-build` branch is dedicated to the MSVC/Windows port. CI (`.github/workflows/`) builds and lints only on Ubuntu with gcc/clang, so Windows-only breakage is not caught automatically.
-- `opensr_setup.sh` is bash-only (symlinks, `realpath`) and has no Windows equivalent. Do not try to run it for an MSVC build.
+- `opensr_setup.sh` is bash-only (symlinks, `realpath`) and has no Windows equivalent. Do not try to run it for an MSVC build. Use `opensr_setup.ps1` (`data`, `datfiles`, `tools`, `demo`, `test`, `spix` targets).
 
 ## Build
 Requirements: Qt 6 (`Widgets Quick ShaderTools Gui GuiPrivate`), CMake, OpenAL, C++20. `engine` links `Qt6::GuiPrivate`, so build and run against the exact same Qt version.
@@ -56,7 +56,8 @@ cmake --build build-msvc --parallel
   4. `World/World.h`: Add `#include <QtGlobal>` before `Q_CC_MSVC` check → exports now work.
   5. `include/OpenSR/QM/QM.h`: Add `__declspec(dllimport)` to import branch for WIN32.
 - **Verified on**: Qt 6.12.0 msvc2022_64, VS 2022, Ninja, OpenAL Soft 1.24.2, mpg123 1.33.7
-- **Test results**: `ship_test` ✓, `qm_parser_test` ✓, all tools build successfully
+- **Test results**: `ship_test` ✓, `qm_parser_test` ✓, `opensr_ui_test` ✓ (3/3 with Qt staged)
+- **Windows workflow**: `.\opensr_setup.ps1 -Target demo`, then `.\opensr_setup.ps1 -Target test`. The script sets `QT_PLUGIN_PATH` and `QML2_IMPORT_PATH` for the GUI test.
 - See `MSVC_BUILD_GUIDE.md` for complete Windows setup and troubleshooting.
 
 ## Style
