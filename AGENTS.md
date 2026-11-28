@@ -61,7 +61,7 @@ cmake --build build-msvc --parallel
 - See `docs/MSVC_BUILD_GUIDE.md` for complete Windows setup and troubleshooting.
 
 ## Style
-- `.clang-format` (Microsoft base, Allman, 4 spaces, `InsertBraces`) is what CI enforces with clang-format 19 on changed files: `clang-format -i <files>`.
+- `.clang-format` (Microsoft base, Allman, 4 spaces, `InsertBraces`) is what CI enforces with clang-format 22 on changed files: `clang-format -i <files>`.
 - `.clang-tidy` enables `bugprone-*`, `clang-analyzer-*`, `cppcoreguidelines-*` as errors. CI ignores `QML|data|.github|build|Engine/3rdparty|Engine/shaders|tools`.
 - `astyle.sh` applies Allman style to changed files, but CI does not run it; `.clang-format` is the enforced source of truth.
 
