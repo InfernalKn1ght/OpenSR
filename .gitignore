@@ -17,8 +17,13 @@ CMakeCache.txt
 /data/main.dat
 /data/CacheData.dat
 /data/rus.dat
+/data/eng.dat
 /data/main.json
 /data/rus.json
+/data/eng.json
+/data/CacheData.json
+# Game music, linked or copied by opensr_setup.ps1 / opensr_setup.sh
+/data/Music
 # Unpacked resources
 /data/CFG
 /data/DATA

@@ -32,7 +32,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          version: '19'
+          version: '22'
           database: 'build'
           ignore: 'QML|data|.github|build|Engine/3rdparty|Engine/shaders|tools|anyrpc|spix'
           style: 'file'

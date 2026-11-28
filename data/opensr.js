@@ -1,5 +1,8 @@
 Engine.addDATFile("res:/main.dat")
 Engine.addDATFile("res:/rus.dat")
+// English installs ship Eng.dat instead of Rus.dat; addDATFile() silently
+// ignores files that do not exist, so loading both is safe.
+Engine.addDATFile("res:/eng.dat")
 Engine.addDATFile("res:/CacheData.dat", true)
 
 var dir = Engine.dataDir

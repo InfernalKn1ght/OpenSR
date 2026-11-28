@@ -4,6 +4,14 @@ OpenSR is an open-source project featuring a modern remake of the classic 2004 g
 
 **Current Status**: The engine core is now functional, and a small technical demo is available for testing. This early version showcases the foundational systems while development continues toward full gameplay implementation.
 
+## Documentation
+
+- [Windows Quick Start](docs/WINDOWS_QUICK_START.md)
+- [MSVC Build Guide](docs/MSVC_BUILD_GUIDE.md)
+- [MSVC Build Completion Summary](docs/MSVC_BUILD_COMPLETION.md)
+- [Repository Agent Notes](AGENTS.md)
+- [Modernization Plan](docs/MODERNIZATION_PLAN.md)
+
 ## Features
 
 - **Engine Foundation**: Core systems implemented and operational
@@ -28,16 +36,17 @@ OpenSR is an open-source project featuring a modern remake of the classic 2004 g
 
 ### Current Build Status
 - **Linux**: Fully supported, primary development platform
-- **Windows**: Builds are possible but functionality is not thoroughly tested
+- **Windows**: MSVC/Ninja build verified with Qt 6.12, including all tools and tests
 
 ### Windows Build Considerations
-While Windows builds are possible through CMake and Qt6, please note:
-- **No Automatic Setup**: Currently there is no script for automatic resources preparation and symlink creation on Windows, so manual setup is required
-- **Build Limitations**: Build functionality has not been extensively tested on Windows
-- **Platform Issues**: Some platform-specific issues may occur
-- **GUI Testing and Code Coverage**: GUI testing and gcovr may require additional setup and configuration
+Windows setup is automated by `opensr_setup.ps1`:
+- Use `-Target data` and `-Target datfiles` to prepare original game resources
+- Use `-Target demo` to deploy Qt, QML modules, OpenAL and mpg123
+- Use `-Target test` to run all three tests with the required Qt plugin paths
+- Use `-Target spix` to build and install Spix, AnyRPC and GTest
+- Run `opensr_setup.ps1 -Help` for the full command reference
 
-For detailed instructions on manual resource setup, please refer to the [Detailed Manual Setup](#detailed-manual-setup) section. Windows users will need to use appropriate Windows utilities to perform the equivalent operations (such as using `mklink` for symlinks instead of `ln -s`).
+Code coverage remains Linux/gcovr-only. See the [MSVC Build Guide](docs/MSVC_BUILD_GUIDE.md) for details.
 
 ## Building from Source
 

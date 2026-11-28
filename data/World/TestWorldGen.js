@@ -39,4 +39,4 @@ context.playerShip = ship1;
 context.planetToEnter = null;
 context.currentSystem = system;
 
-World.saveWorld("/tmp/test.osr");
+World.saveWorld(World.tempDir + "/test.osr");
