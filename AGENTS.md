@@ -90,3 +90,9 @@ cmake --build build-msvc --parallel
 5. Deprecate OpenAL Soft in build system
 
 **Non-blocking:** Current OpenAL Soft builds and runs on Windows; migrate when maintainability becomes an issue.
+
+## Git / Commit Policy
+
+- Every commit made by the AI must have its subject prefixed with `[AI][human review required]`.
+- Keep the marker when amending, rebasing or cherry-picking an AI-authored commit.
+- Human-authored commits are not affected.
