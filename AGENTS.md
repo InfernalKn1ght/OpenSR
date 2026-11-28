@@ -58,7 +58,7 @@ cmake --build build-msvc --parallel
 - **Verified on**: Qt 6.12.0 msvc2022_64, VS 2022, Ninja, OpenAL Soft 1.24.2, mpg123 1.33.7
 - **Test results**: `ship_test` ✓, `qm_parser_test` ✓, `opensr_ui_test` ✓ (3/3 with Qt staged)
 - **Windows workflow**: `.\opensr_setup.ps1 -Target demo`, then `.\opensr_setup.ps1 -Target test`. The script sets `QT_PLUGIN_PATH` and `QML2_IMPORT_PATH` for the GUI test.
-- See `MSVC_BUILD_GUIDE.md` for complete Windows setup and troubleshooting.
+- See `docs/MSVC_BUILD_GUIDE.md` for complete Windows setup and troubleshooting.
 
 ## Style
 - `.clang-format` (Microsoft base, Allman, 4 spaces, `InsertBraces`) is what CI enforces with clang-format 19 on changed files: `clang-format -i <files>`.

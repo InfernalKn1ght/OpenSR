@@ -65,7 +65,7 @@ automatically.
   - Decodes DAT files for demo (optional)
   - Works cross-platform from Windows
 
-- **`AGENTS.md` (updated)**
+- **`../AGENTS.md` (updated)**
   - MSVC fixes marked as completed and verified
   - Test results documented
   - Reference to `MSVC_BUILD_GUIDE.md`
@@ -127,7 +127,7 @@ $env:PATH = "$build\Engine;$build\Ranger;$build\QM;$build\World;$qt\bin;$env:PAT
    - `off_t` in mpg123 typedef may cause issues with very large files on MSVC
    - Current mpg123 1.33.7 DLL was built for 64-bit but uses 32-bit `off_t` by default
    - Workaround: Use files < 2GB (standard for game audio)
-   - Future: Migrate to modern audio API (see AGENTS.md)
+   - Future: Migrate to modern audio API (see ../AGENTS.md)
 
 ## Next Steps (Post-Implementation)
 
@@ -142,7 +142,7 @@ $env:PATH = "$build\Engine;$build\Ranger;$build\QM;$build\World;$qt\bin;$env:PAT
 3. Set up binary releases/packaging for Windows (optional)
 
 ### Long-term (3–6 months)
-1. Audio library modernization (see `AGENTS.md` Future Work section)
+1. Audio library modernization (see `../AGENTS.md` Future Work section)
 2. Consider DirectX support for graphics (optional)
 3. Code signing and installer setup (if distributing binaries)
 
@@ -158,7 +158,7 @@ Commits:
     include/OpenSR/Types.h (1 change)
 
   11f60cd - docs: add Windows setup guide and future audio roadmap
-    docs/AGENTS.md (created/updated)
+    AGENTS.md (created/updated)
     docs/MSVC_BUILD_GUIDE.md (created)
     opensr_setup.ps1 (created)
 ```

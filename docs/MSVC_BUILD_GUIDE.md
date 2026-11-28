@@ -300,4 +300,4 @@ windows:
 
 ## Contact
 
-For issues specific to the MSVC/Windows port, check the `msvc-build` branch and refer to `AGENTS.md` for more context.
+For issues specific to the MSVC/Windows port, check the `msvc-build` branch and refer to `../AGENTS.md` for more context.

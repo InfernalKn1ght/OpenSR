@@ -87,7 +87,7 @@ ignoring whichever file is absent.
 
 - **Full guide:** `MSVC_BUILD_GUIDE.md`
 - **What was fixed:** `MSVC_BUILD_COMPLETION.md`
-- **Dev notes:** `AGENTS.md` (search "MSVC")
+- **Dev notes:** `../AGENTS.md` (search "MSVC")
 
 ## Verified Configuration
 

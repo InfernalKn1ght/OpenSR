@@ -9,7 +9,7 @@ OpenSR is an open-source project featuring a modern remake of the classic 2004 g
 - [Windows Quick Start](docs/WINDOWS_QUICK_START.md)
 - [MSVC Build Guide](docs/MSVC_BUILD_GUIDE.md)
 - [MSVC Build Completion Summary](docs/MSVC_BUILD_COMPLETION.md)
-- [Repository Agent Notes](docs/AGENTS.md)
+- [Repository Agent Notes](AGENTS.md)
 
 ## Features
 
